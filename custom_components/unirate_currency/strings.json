@@ -1,0 +1,22 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "UniRate Currency Exchange",
+        "description": "Enter your UniRate API key. Get a free key at https://unirateapi.com",
+        "data": {
+          "api_key": "API Key",
+          "base_currency": "Base currency (e.g. USD)",
+          "scan_interval": "Update interval (seconds)"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Invalid API key — check your UniRate credentials.",
+      "cannot_connect": "Unable to connect to UniRate API. Check your network."
+    },
+    "abort": {
+      "already_configured": "This base currency is already configured."
+    }
+  }
+}

@@ -1,0 +1,77 @@
+# UniRate Currency Exchange — Home Assistant Integration
+
+[![hacs_badge](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://github.com/hacs/integration)
+
+A Home Assistant custom integration that polls the [UniRate API](https://unirateapi.com) for live exchange rates and exposes them as `sensor` entities.
+
+## Features
+
+- Live exchange-rate sensors (e.g. `sensor.usd_eur_rate`)
+- Configurable base currency and target currency list
+- Configurable polling interval (default: 1 hour)
+- Your UniRate API key stays server-side — never exposed to the frontend
+
+## Installation via HACS
+
+1. In HACS → **Integrations** → menu → **Custom repositories**
+2. Add `https://github.com/UniRate-API/unirate-home-assistant` as an **Integration**
+3. Install **UniRate Currency Exchange**
+4. Restart Home Assistant
+
+## Manual installation
+
+Copy `custom_components/unirate_currency/` into your HA `config/custom_components/` directory and restart.
+
+## Configuration
+
+1. Go to **Settings → Devices & Services → Add Integration**
+2. Search for **UniRate Currency Exchange**
+3. Enter your [UniRate API key](https://unirateapi.com) (free tier covers all sensor data)
+4. Set base currency (default: USD) and polling interval
+
+## Entities
+
+After setup, sensors are created for each configured target currency:
+
+| Entity | State | Unit |
+|--------|-------|------|
+| `sensor.usd_eur` | `0.9234` | EUR |
+| `sensor.usd_gbp` | `0.7891` | GBP |
+| `sensor.usd_jpy` | `149.52` | JPY |
+
+## Example automation
+
+```yaml
+automation:
+  - alias: "Alert when EUR rate drops"
+    trigger:
+      - platform: numeric_state
+        entity_id: sensor.usd_eur
+        below: 0.90
+    action:
+      - service: notify.mobile_app
+        data:
+          message: "EUR/USD dropped below 0.90!"
+```
+
+## Free vs Pro tier
+
+All sensor data (current rates) is available on the free tier. Historical data requires a [Pro subscription](https://unirateapi.com/pricing).
+
+## Related packages
+
+<!-- unirate-ecosystem-start -->
+**UniRate API client libraries:** [Python](https://github.com/UniRate-API/unirate-api-python) · [Node.js](https://github.com/UniRate-API/unirate-api-nodejs) · [Go](https://github.com/UniRate-API/unirate-api-go) · [Rust](https://github.com/UniRate-API/unirate-api-rust) · [Ruby](https://github.com/UniRate-API/unirate-api-ruby) · [PHP](https://github.com/UniRate-API/unirate-api-php) · [Java](https://github.com/UniRate-API/unirate-api-java) · [Swift](https://github.com/UniRate-API/unirate-api-swift) · [.NET](https://github.com/UniRate-API/unirate-api-dotnet)
+
+**Framework integrations:** [Next.js](https://github.com/UniRate-API/next-unirate) · [Nuxt](https://github.com/UniRate-API/nuxt-unirate) · [SvelteKit](https://github.com/UniRate-API/sveltekit-unirate) · [Astro](https://github.com/UniRate-API/astro-unirate) · [NestJS](https://github.com/UniRate-API/nestjs-unirate) · [Strapi](https://github.com/UniRate-API/strapi-plugin-unirate) · [Eleventy](https://github.com/UniRate-API/eleventy-unirate) · [React](https://github.com/UniRate-API/react-unirate) · [Vue](https://github.com/UniRate-API/vue-unirate)
+
+**CMS & e-commerce:** [WordPress](https://github.com/UniRate-API/unirate-currency-converter) · [Directus](https://github.com/UniRate-API/directus-extension-unirate) · [Medusa](https://github.com/UniRate-API/medusa-plugin-unirate) · **Home Assistant** (this package)
+
+**Data & AI:** [LangChain Python](https://github.com/UniRate-API/langchain-unirate) · [FastAPI](https://github.com/UniRate-API/fastapi-unirate) · [Flask](https://github.com/UniRate-API/flask-unirate) · [Django REST](https://github.com/UniRate-API/djangorestframework-unirate) · [dbt](https://github.com/UniRate-API/dbt-unirate) · [Airflow](https://github.com/UniRate-API/airflow-provider-unirate)
+
+**Other:** [MCP server](https://github.com/UniRate-API/unirate-mcp) · [CLI](https://github.com/UniRate-API/unirate-cli) · [Obsidian](https://github.com/UniRate-API/obsidian-currency) · [money gem](https://github.com/UniRate-API/money-unirate-api) · [laravel-money](https://github.com/UniRate-API/laravel-money-unirate)
+<!-- unirate-ecosystem-end -->
+
+## License
+
+MIT © Unirate Team

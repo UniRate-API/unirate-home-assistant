@@ -1,0 +1,12 @@
+{
+  "domain": "unirate_currency",
+  "name": "UniRate Currency Exchange",
+  "version": "0.1.0",
+  "config_flow": true,
+  "documentation": "https://github.com/UniRate-API/unirate-home-assistant",
+  "issue_tracker": "https://github.com/UniRate-API/unirate-home-assistant/issues",
+  "requirements": [],
+  "dependencies": [],
+  "codeowners": ["@rob-browncc"],
+  "iot_class": "cloud_polling"
+}

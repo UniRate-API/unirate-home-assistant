@@ -1,0 +1,29 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "unirate-home-assistant"
+version = "0.1.0"
+description = "UniRate Currency Exchange — Home Assistant custom integration for HACS"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Unirate Team", email = "hello@unirateapi.com" }]
+requires-python = ">=3.12"
+dependencies = []
+
+[project.optional-dependencies]
+test = [
+    "homeassistant>=2024.1.0",
+    "pytest>=8.0",
+    "pytest-asyncio>=0.23",
+    "pytest-homeassistant-custom-component>=0.13",
+    "aiohttp>=3.9",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["custom_components"]
