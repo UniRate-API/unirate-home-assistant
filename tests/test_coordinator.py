@@ -3,74 +3,85 @@
 from __future__ import annotations
 
 from datetime import timedelta
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
 from custom_components.unirate_currency.client import UniRateError
 from custom_components.unirate_currency.coordinator import UniRateDataCoordinator
+from homeassistant.core import HomeAssistant
 from tests.conftest import MOCK_RATES
 
 
-def make_coordinator(rates=None, error=None, currencies=None):
-    """Build a coordinator with a mocked client."""
-    hass = MagicMock()
-    hass.loop = MagicMock()
-
+def make_client(rates=None, error=None):
     client = MagicMock()
     if error:
         client.get_rates = AsyncMock(side_effect=error)
     else:
         client.get_rates = AsyncMock(return_value=rates or MOCK_RATES)
+    return client
 
-    return UniRateDataCoordinator(
-        hass=hass,
-        client=client,
-        base_currency="USD",
-        scan_interval=3600,
-        currencies=currencies or [],
+
+async def test_returns_all_rates_when_no_filter(hass: HomeAssistant):
+    coord = UniRateDataCoordinator(
+        hass=hass, client=make_client(), base_currency="USD",
+        scan_interval=3600, currencies=[],
     )
+    data = await coord._async_update_data()
+    assert data == MOCK_RATES
 
 
-class TestCoordinatorUpdate:
-    @pytest.mark.asyncio
-    async def test_returns_all_rates_when_no_filter(self):
-        coordinator = make_coordinator()
-        data = await coordinator._async_update_data()
-        assert data == MOCK_RATES
+async def test_filters_to_configured_currencies(hass: HomeAssistant):
+    coord = UniRateDataCoordinator(
+        hass=hass, client=make_client(), base_currency="USD",
+        scan_interval=3600, currencies=["EUR"],
+    )
+    data = await coord._async_update_data()
+    assert "EUR" in data
+    assert "GBP" not in data
 
-    @pytest.mark.asyncio
-    async def test_filters_to_configured_currencies(self):
-        coordinator = make_coordinator(currencies=["EUR"])
-        data = await coordinator._async_update_data()
-        assert "EUR" in data
-        assert "GBP" not in data
 
-    @pytest.mark.asyncio
-    async def test_skips_unavailable_currencies_silently(self):
-        coordinator = make_coordinator(currencies=["EUR", "XYZ"])
-        data = await coordinator._async_update_data()
-        assert "EUR" in data
-        assert "XYZ" not in data
+async def test_skips_unavailable_currencies_silently(hass: HomeAssistant):
+    coord = UniRateDataCoordinator(
+        hass=hass, client=make_client(), base_currency="USD",
+        scan_interval=3600, currencies=["EUR", "XYZ"],
+    )
+    data = await coord._async_update_data()
+    assert "EUR" in data
+    assert "XYZ" not in data
 
-    @pytest.mark.asyncio
-    async def test_raises_update_failed_on_unirate_error(self):
-        from homeassistant.helpers.update_coordinator import UpdateFailed
-        coordinator = make_coordinator(error=UniRateError("API down"))
-        with pytest.raises(UpdateFailed):
-            await coordinator._async_update_data()
 
-    @pytest.mark.asyncio
-    async def test_raises_update_failed_on_generic_exception(self):
-        from homeassistant.helpers.update_coordinator import UpdateFailed
-        coordinator = make_coordinator(error=RuntimeError("unexpected"))
-        with pytest.raises(UpdateFailed):
-            await coordinator._async_update_data()
+async def test_raises_update_failed_on_unirate_error(hass: HomeAssistant):
+    from homeassistant.helpers.update_coordinator import UpdateFailed
+    coord = UniRateDataCoordinator(
+        hass=hass, client=make_client(error=UniRateError("API down")),
+        base_currency="USD", scan_interval=3600, currencies=[],
+    )
+    with pytest.raises(UpdateFailed):
+        await coord._async_update_data()
 
-    def test_update_interval_set_correctly(self):
-        coordinator = make_coordinator()
-        assert coordinator.update_interval == timedelta(seconds=3600)
 
-    def test_base_currency_stored(self):
-        coordinator = make_coordinator()
-        assert coordinator.base_currency == "USD"
+async def test_raises_update_failed_on_generic_exception(hass: HomeAssistant):
+    from homeassistant.helpers.update_coordinator import UpdateFailed
+    coord = UniRateDataCoordinator(
+        hass=hass, client=make_client(error=RuntimeError("unexpected")),
+        base_currency="USD", scan_interval=3600, currencies=[],
+    )
+    with pytest.raises(UpdateFailed):
+        await coord._async_update_data()
+
+
+async def test_update_interval_set_correctly(hass: HomeAssistant):
+    coord = UniRateDataCoordinator(
+        hass=hass, client=make_client(), base_currency="USD",
+        scan_interval=7200, currencies=[],
+    )
+    assert coord.update_interval == timedelta(seconds=7200)
+
+
+async def test_base_currency_stored(hass: HomeAssistant):
+    coord = UniRateDataCoordinator(
+        hass=hass, client=make_client(), base_currency="EUR",
+        scan_interval=3600, currencies=[],
+    )
+    assert coord.base_currency == "EUR"
